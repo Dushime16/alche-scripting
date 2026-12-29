@@ -1,12 +1,28 @@
 #!/usr/bin/python3
-"""
-1-main
-"""
-import sys
+"""Print the titles of the first 10 hot posts for a given subreddit."""
+import requests
 
-if __name__ == '__main__':
-    top_ten = __import__('1-top_ten').top_ten
-    if len(sys.argv) < 2:
-        print(" pass an argument for the subreddit to search.")
-    else:
-        top_ten(sys.argv[1])
+
+def top_ten(subreddit):
+    """Query the Reddit API and print the first 10 hot post titles."""
+    url = "https://www.reddit.com/r/{}/hot.json".format(subreddit)
+    headers = {"User-Agent": "alche:api_adv:v1.0 (by /u/Dushime16)"}
+    params = {"limit": 10}
+
+    response = requests.get(
+        url,
+        headers=headers,
+        params=params,
+        allow_redirects=False,
+    )
+    if response.status_code != 200:
+        print(None)
+        return
+
+    posts = response.json().get("data", {}).get("children", [])
+    if not posts:
+        print(None)
+        return
+
+    for post in posts[:10]:
+        print(post.get("data", {}).get("title"))
